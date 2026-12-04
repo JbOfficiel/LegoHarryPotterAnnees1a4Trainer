@@ -1,4 +1,4 @@
-# LEGO Harry Potter : Années 1 à 4 — Trainer v1.0.0
+# LEGO Harry Potter : Années 1 à 4 — Trainer v1.0.1
 
 Trainer solo externe pour **LEGO Harry Potter : Années 1 à 4** (PC 2010, Steam 21130, build 660).
 Un seul exécutable : `dist\LegoHarryPotterAnnees1a4Trainer.exe`. Aucun fichier à importer, aucune installation de Cheat Engine.
@@ -48,7 +48,7 @@ Le jeu teste ses bonus avec deux fonctions : `IsCheatActive` et le masque `Cheat
 |---|---|
 | Pièces LEGO MAX | Le solde global (sauvegarde, entier 64 bits) est maintenu à **9 223 372 036 854 775 807**. C'est la valeur à laquelle la fonction d'ajout de pièces du jeu sature. Les 6 instructions qui débitent le solde lors d'un achat sont neutralisées pendant l'activation, donc le compteur ne bouge pas pendant un achat. Le compteur propre au niveau (score, Sorcier véritable) n'est pas touché. À la désactivation, le solde d'origine est rendu. |
 | Sorcier véritable instantané | Chaque niveau a son propre seuil de Sorcier véritable (Histoire / Jeu libre). Le trainer complète le compteur de pièces **du niveau** jusqu'à ce seuil. Le jeu valide alors lui-même le statut et l'enregistre normalement en fin de niveau. Les niveaux sans jauge sont ignorés. |
-| Élimination en un coup | La fonction native qui retire les cœurs reçoit, pour les **ennemis ordinaires** (personnages « baddie » non joueurs), un nombre de coups égal aux cœurs restants. Les animations, les butins et les morts restent ceux du jeu. |
+| Élimination en un coup | Le gestionnaire de coups du jeu calcule « PV restants = PV − dégâts du coup ». S'il obtient 0, il lance lui-même son chemin de mort : tous les cœurs retirés, animation, pièces, mort native. Pour les **ennemis ordinaires** (personnages « baddie » non joueurs) touchés par une attaque qui fait des dégâts, le trainer fait valoir 0 à ce point de décision. Les branches « coup qui blesse » et « coup étourdissant » de la fonction qui retire les cœurs sont traitées de la même façon. Les autres retraits de cœurs (scripts, PV fixés par le jeu) ne sont pas touchés. |
 
 ### Boss et phases
 
@@ -65,12 +65,9 @@ Le jeu teste ses bonus avec deux fonctions : `IsCheatActive` et le masque `Cheat
 ## État de vérification
 
 - ✅ Toutes les signatures ont été résolues sur la build 660 (SHA-256 `6ee3dc4c…4b00`) et recoupées avec le désassemblage.
-- ✅ Les tests sur le processus réel ont été faits en niveau (Y1ForestStory) :
-  - Pièces MAX : solde relu à 9 223 372 036 854 775 807, 11/11 sites d'achat neutralisés, puis solde d'origine et code d'origine restaurés.
-  - Sorcier véritable : 420 → 70 000 / 70 000 pièces de niveau.
-  - Élimination en un coup : redirection posée, relue, puis retirée.
-  - Bonus natifs : stub installé, relu et relâché sans plantage.
-- ⚠️ **Les effets à l'écran n'ont pas encore tous été observés en jouant.** Merci de tester et de signaler tout problème.
+- ✅ Les effets ont été testés en mémoire sur le jeu réel, avec relecture et restauration du code et des valeurs d'origine.
+- ✅ **Tous les cheats ont été vérifiés en jouant** (v1.0.1).
+- v1.0.1 corrige l'élimination en un coup : l'ennemi ne mourait qu'à sa prochaine attaque. Le trainer agit maintenant sur la décision « coup mortel » du jeu, qui déclenche alors lui-même son chemin de mort.
 
 ## Mises à jour automatiques
 
