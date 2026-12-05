@@ -1,4 +1,4 @@
-# LEGO Harry Potter : Années 1 à 4 — Trainer v1.0.1
+# LEGO Harry Potter : Années 1 à 4 — Trainer v1.1.0
 
 Trainer solo externe pour **LEGO Harry Potter : Années 1 à 4** (PC 2010, Steam 21130, build 660).
 Un seul exécutable : `dist\LegoHarryPotterAnnees1a4Trainer.exe`. Aucun fichier à importer, aucune installation de Cheat Engine.
@@ -23,6 +23,8 @@ Un seul exécutable : `dist\LegoHarryPotterAnnees1a4Trainer.exe`. Aucun fichier 
 | Num 0 | Détecteur de briques rouges |
 | Num + | Détecteur de personnages |
 | Num − | Détecteur d'écussons de Poudlard |
+| Num * | Magie noire pour tous |
+| Num / | Super force pour tous |
 | Num . | Tout désactiver |
 
 ## Fonctionnement (mécanismes réels du jeu)
@@ -50,6 +52,17 @@ Le jeu teste ses bonus avec deux fonctions : `IsCheatActive` et le masque `Cheat
 | Sorcier véritable instantané | Chaque niveau a son propre seuil de Sorcier véritable (Histoire / Jeu libre). Le trainer complète le compteur de pièces **du niveau** jusqu'à ce seuil. Le jeu valide alors lui-même le statut et l'enregistre normalement en fin de niveau. Les niveaux sans jauge sont ignorés. |
 | Élimination en un coup | Le gestionnaire de coups du jeu calcule « PV restants = PV − dégâts du coup ». S'il obtient 0, il lance lui-même son chemin de mort : tous les cœurs retirés, animation, pièces, mort native. Pour les **ennemis ordinaires** (personnages « baddie » non joueurs) touchés par une attaque qui fait des dégâts, le trainer fait valoir 0 à ce point de décision. Les branches « coup qui blesse » et « coup étourdissant » de la fonction qui retire les cœurs sont traitées de la même façon. Les autres retraits de cœurs (scripts, PV fixés par le jeu) ne sont pas touchés. |
 
+### Capacités de personnages
+
+Chaque fiche de personnage du jeu contient un masque de capacités (`fiche+0x90`, 64 bits). Le trainer ajoute à **chaque personnage contrôlé**, y compris après un changement de personnage, les marques que le jeu donne lui-même aux personnages concernés :
+
+| Cheat | Marques ajoutées | Personnages d'origine |
+|---|---|---|
+| Magie noire pour tous | bit 54 du masque | Rogue, Quirrell, Lucius Malfoy |
+| Super force pour tous | bit 44 du masque + drapeau `fiche+0x84` 0x800000 (mot-clé `super_strength`) | Hagrid, Crockdur |
+
+Les bits ont été identifiés en comparant les fiches chargées en jeu, puis confirmés en jouant. À la désactivation, seules les marques ajoutées par le trainer sont retirées : Rogue garde sa magie noire et Hagrid sa force. La sauvegarde n'est pas modifiée.
+
 ### Boss et phases
 
 - Pendant une phase d'invulnérabilité, le jeu refuse lui-même tout dégât (`SetTakeNoDamage`). Le trainer ne contourne jamais cette protection.
@@ -58,7 +71,7 @@ Le jeu teste ses bonus avec deux fonctions : `IsCheatActive` et le masque `Cheat
 
 ### Ce que le trainer ne fait jamais
 
-- Débloquer des personnages, des niveaux ou des sorts.
+- Débloquer des personnages ou des niveaux, ou écrire les sorts appris dans la sauvegarde.
 - Modifier les énigmes ou la progression de l'histoire.
 - Écrire la liste des bonus débloqués dans la sauvegarde.
 
@@ -66,7 +79,7 @@ Le jeu teste ses bonus avec deux fonctions : `IsCheatActive` et le masque `Cheat
 
 - ✅ Toutes les signatures ont été résolues sur la build 660 (SHA-256 `6ee3dc4c…4b00`) et recoupées avec le désassemblage.
 - ✅ Les effets ont été testés en mémoire sur le jeu réel, avec relecture et restauration du code et des valeurs d'origine.
-- ✅ **Tous les cheats ont été vérifiés en jouant** (v1.0.1).
+- ✅ **Tous les cheats ont été vérifiés en jouant** (v1.0.1, et v1.1.0 pour la magie noire et la super force).
 - v1.0.1 corrige l'élimination en un coup : l'ennemi ne mourait qu'à sa prochaine attaque. Le trainer agit maintenant sur la décision « coup mortel » du jeu, qui déclenche alors lui-même son chemin de mort.
 
 ## Mises à jour automatiques
