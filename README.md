@@ -30,6 +30,8 @@ Un seul exécutable : `dist\LegoHarryPotterAnnees1a4Trainer.exe`. Aucun fichier 
 | Num − | Détecteur d'écussons de Poudlard |
 | Num * | Magie noire pour tous |
 | Num / | Super force pour tous |
+| Ctrl + Num 1 | Tous les sorts pour tous |
+| Ctrl + Num 2 | Bibliothèques pour tous |
 | Num . | Tout désactiver |
 
 ## Fonctionnement (mécanismes réels du jeu)
@@ -70,8 +72,18 @@ Chaque fiche de personnage du jeu contient un masque de capacités de 64 bits (`
 |---|---|---|
 | Magie noire pour tous | bit 54 du masque | Rogue, Quirrell, Lucius Malfoy |
 | Super force pour tous | bit 44 du masque + drapeau 0x800000 (`fiche+0x84` en 2010, `fiche+0xA0` dans la Collection) (mot-clé `super_strength`) | Hagrid, Crockdur |
+| Tous les sorts pour tous | bits 0 à 19, 23, 24 et 26 à 31 du masque : les sorts de la roue, numérotés comme dans la table des sorts du jeu (sorts achetés, sorts de combat, Wingardium Leviosa, Accio, Lumos, le sort contre le Filet du Diable, Immobulus, Riddikulus, Spero Patronum, Reducto). Avada Kedavra, Endoloris (réservés aux méchants), la cape d'invisibilité et l'emplacement inutilisé 20 sont exclus. | Les personnages qui connaissent ces sorts |
 
-Les bits ont été identifiés en comparant les fiches chargées en jeu, puis confirmés en jouant. À la désactivation, seules les marques ajoutées par le trainer sont retirées : Rogue garde sa magie noire et Hagrid sa force. La sauvegarde n'est pas modifiée.
+La roue des sorts se met à jour quand vous changez de personnage. Les bits ont été identifiés en comparant les fiches chargées en jeu, puis confirmés en jouant. À la désactivation, seules les marques ajoutées par le trainer sont retirées : Rogue garde sa magie noire et Hagrid sa force. La sauvegarde n'est pas modifiée.
+
+### Bibliothèques pour tous
+
+Hermione utilise les bibliothèques parce que sa fiche range l'objet « livre » du jeu parmi ses objets par défaut. Les bibliothèques demandent un objet doté de la capacité 0x800, et seul ce livre l'a. Le trainer utilise deux redirections, construites sur le code du jeu :
+
+- **Objets par défaut :** au chargement d'un niveau ou d'une zone, le jeu donne à chaque personnage les objets des trois emplacements de sa fiche. Le trainer ajoute un emplacement virtuel après ces trois-là. Pour un personnage contrôlé qui n'a pas déjà le livre, le jeu recherche lui-même l'objet « book » par son nom et le donne par son propre chemin, comme un objet par défaut.
+- **Rangement automatique :** le jeu range de lui-même un objet tenu depuis environ 15 secondes, ce qui faisait quitter la bibliothèque. Pendant l'action « bibliothèque », ce minuteur est réarmé, comme le jeu le fait déjà dans ses propres cas d'exemption.
+
+Le livre est donc donné au prochain chargement de niveau ou de zone. Les fiches des personnages et la sauvegarde ne sont pas modifiées. À la désactivation, le code du jeu est restauré octet par octet. Un livre déjà en main le reste jusqu'au chargement suivant, comme tout objet par défaut.
 
 ### Boss et phases
 
@@ -90,6 +102,7 @@ Les bits ont été identifiés en comparant les fiches chargées en jeu, puis co
 - ✅ Toutes les signatures ont été résolues sur la build 660 de 2010 (SHA-256 `6ee3dc4c…4b00`) et sur la build 23239106 de la Collection (SHA-256 `8463776b…bcf1`), puis recoupées avec le désassemblage.
 - ✅ Les effets ont été testés en mémoire sur le jeu réel, avec relecture et restauration du code et des valeurs d'origine.
 - ✅ **Tous les cheats ont été vérifiés en jouant** : en 2010 (v1.0.1, et v1.1.0 pour la magie noire et la super force), et dans la Collection (v1.2.0, toute la 1re année jouée, combat du troll compris).
+- 🔶 **Tous les sorts pour tous** et **Bibliothèques pour tous** : vérifiés en jouant dans la Collection avec la v1.3.0 : rechargement de niveau, sorts dans la roue après un changement de personnage, bibliothèque utilisée par Harry (choix des livres, il reste dedans). En 2010, ils sont construits par analyse statique de la mémoire du jeu : mêmes fonctions et même table des sorts, signatures uniques. Comme le jeu 2010 n'était pas installé, ils n'y ont pas été testés en jouant.
 - v1.2.0 ajoute la Collection et exclut les boss marqués par le jeu de l'élimination en un coup : le troll se faisait éliminer d'un coup au lieu de suivre ses phases.
 - v1.0.1 corrige l'élimination en un coup : l'ennemi ne mourait qu'à sa prochaine attaque. Le trainer agit maintenant sur la décision « coup mortel » du jeu, qui déclenche alors lui-même son chemin de mort.
 
